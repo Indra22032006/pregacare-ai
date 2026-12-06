@@ -15,7 +15,7 @@ pregacare-ai/
 │   ├── main.py            ← FastAPI app (Stage 1)
 │   ├── api/                ← route modules (added later)
 │   ├── models/              ← Pydantic models (added later)
-│   ├── services/            ← business logic (added later)
+│   ├── services/           ← business logic (added later)
 │   ├── ml/                  ← maternal-health Random Forest classifier
 │   ├── rag/                 ← RAG / embeddings / vector DB (later)
 │   ├── simulator/            ← synthetic sensor readings
@@ -23,7 +23,7 @@ pregacare-ai/
 │   ├── config/               ← settings/config loading (later)
 │   └── requirements.txt
 ├── web/                    ← React/Vite pregnancy-care website
-│   ├── src/                ← screens, local demo auth, and model UI
+│   ├── src/                ← screens, local demo state, and model UI
 │   └── package.json
 ├── data/
 │   ├── maternal_health/      ← risk-classifier training dataset
@@ -33,7 +33,7 @@ pregacare-ai/
 └── README.md
 ```
 
-## Stage 1 — what's here
+## Stage 1 — what is here
 
 The backend provides:
 - `main.py` — FastAPI app with health, patient, readings, risk, and dashboard routes
@@ -41,9 +41,16 @@ The backend provides:
 - `ml/maternal_risk_model.py` — Random Forest classifier trained from the supplied maternal-health CSV when the module loads
 - `data/maternal_health/` — dataset and source notes used by the classifier
 
-The React/Vite web application is in `web/`. Its frontend signup is local to
-the browser, and its Monitor → Intelligence screen calls the FastAPI maternal
-risk classifier with manually entered inputs.
+The React/Vite web application is in `web/`. It includes onboarding, a pregnancy
+journey, monitoring screens, wellness tools, reminders, reports, caregiver
+settings, an emergency-help page, and a PregaAI-style chat interface.
+
+Frontend profile and consent data are stored in browser local storage. The
+demonstration-monitoring charts use deterministic synthetic readings; switching
+to the hardware mode does not connect a real device in this prototype. The
+Monitor → Intelligence screen calls the FastAPI maternal-risk classifier with
+manually entered inputs. PregaAI uses an optional configured education backend
+when `VITE_AI_API_URL` is set, otherwise it uses scripted demo replies.
 
 There is no database, LLM, or RAG pipeline yet. The classifier estimates
 dataset risk categories from six measurements; it does not predict future
@@ -103,6 +110,19 @@ cd ..
 cp .env.example .env
 ```
 (On Windows: `copy .env.example .env`)
+
+The environment file is reserved for future configuration. The current
+Random Forest backend and the React demo do not require any secret key.
+
+Optional frontend overrides can be set in `web/.env.local`:
+
+```text
+VITE_API_URL=http://127.0.0.1:8124
+VITE_AI_API_URL=
+```
+
+`VITE_AI_API_URL` is only needed for a separately configured chat backend.
+The FastAPI service in this repository does not implement `/api/ai/chat`.
 
 ## Running the backend
 
@@ -165,7 +185,8 @@ npm run dev
 ```
 
 Open `http://127.0.0.1:5173`. Vite forwards `/api` requests to the FastAPI
-service on port 8124. The maternal risk classifier is in Monitor → Intelligence.
+service on port 8124. The maternal-risk classifier is in Monitor → Intelligence.
+PregaAI remains in demonstration mode unless `VITE_AI_API_URL` is configured.
 To let a friend on the same trusted Wi-Fi view the development page, use your
 computer's Wi-Fi IPv4 address instead of `127.0.0.1`, for example
 `http://192.168.1.20:5173`. Keep this limited to a private network.
@@ -187,6 +208,18 @@ Sessions are lost when the server restarts. Do not use this prototype or
 these credentials for real health information.
 
 ## Testing it
+
+### Frontend build
+
+From the project root:
+
+```powershell
+cd .\web
+npm ci
+npm run build
+```
+
+The production files are written to `web/dist/`.
 
 ### Option A — Swagger UI (recommended)
 
