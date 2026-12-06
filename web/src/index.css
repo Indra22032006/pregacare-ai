@@ -1,0 +1,19 @@
+@tailwind base; @tailwind components; @tailwind utilities;
+@layer base {
+  html { -webkit-tap-highlight-color: transparent; }
+  body { @apply bg-ivory text-ink font-sans antialiased; }
+  h1,h2,h3 { @apply tracking-tight; }
+  :focus-visible { outline: 2px solid #40594A; outline-offset: 2px; border-radius: 8px; }
+}
+@layer components {
+  .card { @apply bg-white rounded-card border border-black/5 shadow-soft p-5; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition active:scale-[.98] disabled:opacity-50 disabled:cursor-not-allowed; }
+  .btn-primary { @apply btn bg-forest text-white hover:bg-forest/90; }
+  .btn-soft { @apply btn bg-sage/25 text-forest hover:bg-sage/40; }
+  .btn-ghost { @apply btn border border-black/10 text-ink hover:bg-black/[.03]; }
+  .btn-sos { @apply btn bg-sos text-white hover:bg-sos/90; }
+  .input { @apply w-full rounded-xl border border-black/10 bg-white px-3.5 py-2.5 text-sm placeholder:text-mute/70 focus:border-forest focus:outline-none; }
+  .label { @apply block text-xs font-medium text-mute mb-1.5; }
+  .chip { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-medium; }
+}
+.safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
